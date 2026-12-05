@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Winter Fawn">
+<meta name="theme-color" content="#DCE8F3">
+<title>Christmas Drive · Winter Fawn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { 
+      --bg: radial-gradient(120% 100% at 50% 30%, #F2F7FC 0%, #DCE8F3 60%, #C8DAEC 100%);
+      --ink: #1E3554; --muted: #5D7591; --accent: #B8403B;
+      --card: rgba(255,255,255,.62); --card-border: 1.5px solid rgba(255,255,255,.95);
+      --radius: 22px; --shadow: 0 10px 28px -16px rgba(30,53,84,.45);
+      --num-font: "Nunito", system-ui, sans-serif; --num-weight: 900; --num-spacing: -.01em;
+      --text-font: "Nunito", system-ui, sans-serif;
+      --gauge-track: #C9D7E6; --gauge-fill: #4F6F94; --gauge-face: rgba(255,255,255,.55);
+      --pill-bg: rgba(255,255,255,.92); --pill-ink: #1E3554;
+      --fx: #FFFFFF;
+      --welcome-font: "Dancing Script", "Snell Roundhand", cursive; --welcome-ink: #1E3554; --welcome-glow: rgba(255,255,255,.8);
+     }
+  body.night { 
+      --bg: radial-gradient(120% 100% at 50% 30%, #23395A 0%, #172A45 60%, #0F1E33 100%);
+      --ink: #EAF2FB; --muted: #A9BDD4; --accent: #F0A8A2;
+      --card: rgba(36,58,92,.55); --card-border: 1.5px solid rgba(255,255,255,.18);
+      --shadow: 0 10px 28px -16px rgba(0,0,0,.7);
+      --gauge-track: #3A557A; --gauge-fill: #A9C7EA; --gauge-face: rgba(20,36,60,.5);
+      --pill-bg: rgba(20,36,60,.85); --pill-ink: #EAF2FB;
+      --fx: rgba(255,255,255,.9);
+      --welcome-ink: #EAF2FB; --welcome-glow: rgba(0,0,0,.35);
+     }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: var(--text-font);
+    color: var(--ink);
+    background: var(--bg);
+    transition: background .8s ease, color .8s ease;
+    -webkit-user-select: none; user-select: none;
+  }
+  #fx { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+
+  .dash {
+    position: relative; z-index: 2; height: 100%;
+    display: grid; gap: 12px;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    grid-template-columns: 1fr 1.25fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "clock art weather"
+      "speed art maps"
+      "speed ribbon apps";
+  }
+  @media (orientation: portrait) {
+    .dash {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+      grid-template-areas:
+        "clock weather"
+        "art art"
+        "ribbon ribbon"
+        "speed maps"
+        "apps apps";
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+    .speed, .maps { height: clamp(150px, 23vh, 220px); }
+  }
+
+  .card {
+    background: var(--card);
+    border: var(--card-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    min-height: 0; min-width: 0;
+    transition: background .8s ease, border-color .8s ease;
+  }
+
+  /* clock */
+  .clock { grid-area: clock; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 12px; text-align: center; }
+  .time {
+    font-family: var(--num-font); font-weight: var(--num-weight);
+    font-size: clamp(42px, 7.6vw, 92px); line-height: 1; letter-spacing: var(--num-spacing);
+    font-variant-numeric: tabular-nums;
+  }
+  .time small { font-size: .3em; margin-left: .15em; color: var(--muted); letter-spacing: .04em; }
+  .deco { line-height: 0; margin-top: 4px; }
+  .deco svg { width: 118px; height: 26px; }
+  .date { font-size: 13px; font-weight: 800; color: var(--muted); margin-top: 4px; }
+  .xmas { font-size: 12px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+  @media (orientation: portrait) { .time { font-size: clamp(44px, 13vw, 64px); } .deco svg { width: 96px; height: 22px; } }
+
+  /* speed */
+  .speed { grid-area: speed; display: grid; place-items: center; padding: 8px; }
+  .speed svg { width: 100%; height: 100%; }
+
+  /* art */
+  .art { grid-area: art; position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+  .art > svg, .art > img { width: 100%; flex: 1; min-height: 0; object-fit: contain; display: block; }
+  .welcome {
+    font-family: var(--welcome-font); font-weight: 700; color: var(--welcome-ink);
+    font-size: clamp(22px, 3.4vw, 34px); line-height: 1.15; text-align: center;
+    padding: 2px 8px 0; text-shadow: 0 2px 0 var(--welcome-glow); text-wrap: balance;
+  }
+  @media (orientation: portrait) { .welcome { font-size: clamp(24px, 7vw, 32px); } }
+  .art img[hidden] { display: none; }
+
+  /* daily ribbon */
+  .ribbon { grid-area: ribbon; height: 86px; padding: 9px 16px; display: flex; flex-direction: column; cursor: pointer; }
+  .ribbon .inner { flex: 1; min-height: 0; display: flex; flex-direction: column; transition: opacity .45s ease; }
+  .rlabel { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; font-weight: 900; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+  .rlabel .dots { margin-left: auto; display: flex; gap: 4px; }
+  .rlabel .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); opacity: .35; }
+  .rlabel .dots i.on { opacity: 1; background: var(--accent); }
+  .rbody { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+  .rbody .rtext { margin: auto 0; }
+  .rtext { font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .rfoot { font-size: 11px; color: var(--muted); font-weight: 800; }
+
+  /* weather */
+  .weather { grid-area: weather; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 14px; cursor: pointer; }
+  .wrow { display: flex; align-items: center; gap: 10px; }
+  .wicon { width: clamp(46px, 7vw, 70px); aspect-ratio: 1; flex: none; }
+  .wtemp { font-family: var(--num-font); font-weight: var(--num-weight); font-size: clamp(38px, 6.4vw, 62px); line-height: 1; }
+  .winfo { min-width: 0; }
+  .wlabel { font-size: 14px; font-weight: 900; line-height: 1.15; }
+  .wsub { font-size: 11px; color: var(--muted); font-weight: 800; white-space: nowrap; }
+  @media (orientation: portrait) {
+    .weather { flex-direction: column; gap: 2px; text-align: center; }
+    .weather .wrow { display: flex; align-items: center; gap: 6px; }
+    .wicon { width: 40px; }
+    .wtemp { font-size: 40px; }
+  }
+
+  /* maps */
+  .maps { grid-area: maps; position: relative; overflow: hidden; display: block; text-decoration: none; color: inherit; }
+  .maps svg.map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pill {
+    position: absolute; left: 10px; right: 10px; top: 10px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border-radius: 12px;
+    background: var(--pill-bg); color: var(--pill-ink);
+    font-weight: 900; font-size: 16px; box-shadow: 0 4px 12px -6px rgba(0,0,0,.4);
+  }
+  .pill svg { width: 22px; height: 22px; flex: none; }
+  .maps:active, .app:active { transform: scale(.97); }
+
+  /* apps */
+  .apps { grid-area: apps; display: flex; gap: 10px; }
+  .app { flex: 1; display: flex; align-items: center; gap: 10px; padding: 8px 10px; text-decoration: none; color: var(--ink); font-weight: 900; font-size: 14px; transition: transform .12s; }
+  .app .tile { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .app .tile svg { width: 26px; height: 26px; }
+  .tile.music { background: linear-gradient(160deg, #2BB45C, #17803E); }
+  .tile.msgs { background: linear-gradient(160deg, #D24A50, #9E2A31); }
+
+  .hint {
+    position: fixed; z-index: 5; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    font-size: 12px; font-weight: 700; color: var(--muted); background: var(--card); padding: 5px 12px; border-radius: 999px;
+    opacity: 0; transition: opacity .6s; pointer-events: none; white-space: nowrap;
+  }
+  .hint.show { opacity: 1; }
+
+  @media (orientation: landscape) and (max-height: 430px) {
+    .dash { gap: 10px; }
+    .ribbon { height: 76px; }
+    .rtext { font-size: 14px; }
+    .apps .app { padding: 6px 8px; font-size: 13px; }
+    .app .tile { width: 36px; height: 36px; }
+  }
+
+  
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="dash">
+  <section class="card clock">
+    <div class="time" id="time">--:--</div>
+    <div class="deco">
+<svg viewBox="0 0 120 26">
+  <path d="M8 13 C30 9 90 9 112 13" stroke="#6A8F7C" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <g fill="#5E8673">
+    <path d="M20 12 C24 4 32 3 38 6 C32 8 28 12 20 12Z"/><path d="M20 14 C24 22 32 23 38 20 C32 18 28 14 20 14Z"/>
+    <path d="M38 12 C42 4 50 3 54 6 C49 8 45 12 38 12Z"/><path d="M82 12 C78 4 70 3 66 6 C71 8 75 12 82 12Z"/>
+    <path d="M100 12 C96 4 88 3 82 6 C88 8 92 12 100 12Z"/><path d="M100 14 C96 22 88 23 82 20 C88 18 92 14 100 14Z"/>
+  </g>
+  <circle cx="56" cy="14" r="3.6" fill="#C9333B"/><circle cx="64" cy="14" r="3.6" fill="#D9454C"/><circle cx="60" cy="9" r="3.6" fill="#B8343C"/>
+  <circle cx="46" cy="17" r="2.6" fill="#C9333B"/><circle cx="74" cy="17" r="2.6" fill="#C9333B"/>
+</svg></div>
+    <div class="date" id="date"></div>
+    <div class="xmas" id="xmas"></div>
+  </section>
+
+  <section class="card speed" id="speedCard" aria-label="Speed">
+    <svg id="gauge" viewBox="0 0 200 200"></svg>
+  </section>
+
+  <section class="art">
+    <div class="welcome">Welcome and drive safe Jenny Pooh</div>
+    <img id="artImg" alt="" hidden>
+    
+<svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="fur" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#C98652"/><stop offset="1" stop-color="#A4612F"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="200" cy="200" r="190" fill="url(#halo)"/>
+  <!-- neck + chest -->
+  <path d="M150 420 C150 330 165 272 185 236 L225 236 C240 276 255 330 262 420Z" fill="url(#fur)"/>
+  <path d="M182 420 C184 340 193 292 205 262 C215 300 224 350 228 420Z" fill="#F4E4CA"/>
+  <!-- ears -->
+  <g transform="rotate(-40 142 126)">
+    <ellipse cx="142" cy="112" rx="30" ry="62" fill="url(#fur)"/>
+    <ellipse cx="142" cy="118" rx="17" ry="44" fill="#F2B6AC"/>
+    <ellipse cx="142" cy="55" rx="15" ry="7" fill="#fff"/>
+  </g>
+  <g transform="rotate(40 258 126)">
+    <ellipse cx="258" cy="112" rx="30" ry="62" fill="url(#fur)"/>
+    <ellipse cx="258" cy="118" rx="17" ry="44" fill="#F2B6AC"/>
+    <ellipse cx="258" cy="55" rx="15" ry="7" fill="#fff"/>
+  </g>
+  <!-- head -->
+  <path d="M200 100 C256 100 286 140 283 186 C280 232 246 260 200 260 C154 260 120 232 117 186 C114 140 144 100 200 100Z" fill="url(#fur)"/>
+  <path d="M182 108 C185 88 196 84 200 97 C205 82 217 87 214 104 C223 97 231 104 222 113Z" fill="#94532A"/>
+  <!-- spots + snow on head -->
+  <g fill="#FFF8EE">
+    <circle cx="178" cy="132" r="5"/><circle cx="200" cy="124" r="4.5"/><circle cx="222" cy="134" r="5"/>
+    <circle cx="188" cy="151" r="3.5"/><circle cx="213" cy="153" r="3.5"/><circle cx="165" cy="149" r="3"/><circle cx="236" cy="151" r="3"/>
+  </g>
+  <path d="M176 108 C186 98 214 98 226 108 C214 104 188 104 176 108Z" fill="#fff" opacity=".95"/>
+  <!-- eye patches + eyes -->
+  <ellipse cx="163" cy="180" rx="26" ry="24" fill="#EDD3AE"/>
+  <ellipse cx="237" cy="180" rx="26" ry="24" fill="#EDD3AE"/>
+  <ellipse cx="165" cy="182" rx="13" ry="15.5" fill="#2A1C1A"/>
+  <ellipse cx="235" cy="182" rx="13" ry="15.5" fill="#2A1C1A"/>
+  <circle cx="160" cy="176" r="4.8" fill="#fff"/><circle cx="169" cy="189" r="2" fill="#fff" opacity=".8"/>
+  <circle cx="230" cy="176" r="4.8" fill="#fff"/><circle cx="239" cy="189" r="2" fill="#fff" opacity=".8"/>
+  <!-- muzzle -->
+  <ellipse cx="200" cy="224" rx="44" ry="32" fill="#F4E4CA"/>
+  <ellipse cx="200" cy="208" rx="15" ry="11" fill="#2F2321"/>
+  <ellipse cx="195" cy="204" rx="5" ry="3" fill="#fff" opacity=".6"/>
+  <path d="M187 230 Q200 240 213 230" fill="none" stroke="#6B3B26" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="146" cy="214" rx="14" ry="8" fill="#F0968A" opacity=".45"/>
+  <ellipse cx="254" cy="214" rx="14" ry="8" fill="#F0968A" opacity=".45"/>
+  <!-- red scarf with holly -->
+  <path d="M160 240 C184 258 218 258 242 240 L248 266 C222 284 180 284 154 266Z" fill="#C2453F"/>
+  <path d="M172 254 l-4 20 M192 260 l-2 20 M212 260 l2 20 M232 253 l4 20" stroke="#fff" stroke-width="4" opacity=".55"/>
+  <path d="M220 270 L236 334 L212 330 L204 272Z" fill="#B23A35"/>
+  <path d="M214 330 l-2 10 M222 332 l0 10 M230 333 l2 10" stroke="#B23A35" stroke-width="3" stroke-linecap="round"/>
+  <g transform="translate(176 266)">
+    <path d="M0 0 C-8 -6 -18 -4 -24 -10 C-22 -2 -26 4 -20 8 C-12 10 -6 6 0 0Z" fill="#3F8E5B"/>
+    <path d="M0 0 C8 -6 18 -4 24 -10 C22 -2 26 4 20 8 C12 10 6 6 0 0Z" fill="#2F6E47"/>
+    <circle cx="-4" cy="2" r="4.5" fill="#D9454C"/><circle cx="4" cy="2" r="4.5" fill="#C9333B"/><circle cx="0" cy="-4" r="4.5" fill="#E05A60"/>
+  </g>
+  <!-- snow drift -->
+  <path d="M0 352 C50 322 100 338 140 348 C180 324 236 326 276 344 C318 326 368 334 400 350 L400 420 L0 420Z" fill="#fff"/>
+  <path d="M0 384 C80 368 150 394 220 380 C300 368 352 392 400 380 L400 420 L0 420Z" fill="#DDE8F3"/>
+  <path d="M40 360 C80 352 110 358 130 366" stroke="#DDE8F3" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M270 360 C300 352 330 356 352 364" stroke="#DDE8F3" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
+  </section>
+
+  <section class="card ribbon" id="ribbon" aria-live="polite">
+    <div class="inner" id="ribbonInner">
+      <div class="rlabel"><span id="rLabel"></span><span class="dots" id="rDots"><i></i><i></i><i></i></span></div>
+      <div class="rbody"><div class="rtext" id="rText"></div></div>
+      <div class="rfoot" id="rFoot"></div>
+    </div>
+  </section>
+
+  <section class="card weather" id="weather" aria-label="Weather">
+    <div class="wrow"><div class="wicon" id="wIcon"></div><div class="wtemp" id="wTemp">--°</div></div>
+    <div class="winfo">
+      <div class="wlabel" id="wLabel">Loading…</div>
+      <div class="wsub" id="wSub"></div>
+      <div class="wsub">Scottsville, KY</div>
+    </div>
+  </section>
+
+  <a class="card maps" id="mapsLink" href="maps://" target="_top" aria-label="Open Maps">
+    
+<svg class="map" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice">
+  <rect width="200" height="140" fill="#E6EFF8"/>
+  <path d="M0 80 C40 60 80 72 120 62 C150 54 180 60 200 56 L200 140 L0 140Z" fill="#F4F8FC"/>
+  <path d="M70 140 C80 112 130 104 118 84 C108 68 140 60 200 58" fill="none" stroke="#C9D7E6" stroke-width="16" stroke-linecap="round"/>
+  <path d="M70 140 C80 112 130 104 118 84 C108 68 140 60 200 58" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+  <g fill="#5F8A7A">
+    <path d="M20 96 l12 -30 l12 30z"/><path d="M34 104 l10 -24 l10 24z"/><path d="M150 100 l12 -30 l12 30z"/>
+    <path d="M168 108 l9 -22 l9 22z"/><path d="M178 80 l8 -20 l8 20z"/><path d="M8 110 l9 -22 l9 22z"/>
+  </g>
+  <g fill="#fff"><path d="M26 81 l6 -15 l6 15 q-6 -4 -12 0z"/><path d="M156 85 l6 -15 l6 15 q-6 -4 -12 0z"/></g>
+  <circle cx="100" cy="112" r="13" fill="#fff" stroke="#C9D7E6" stroke-width="2"/>
+  <path d="M100 102 l7 16 l-7 -4 l-7 4z" fill="#3B6FD8"/>
+</svg>
+    <span class="pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-7a4 4 0 0 1 4-4h9"/><path d="M15 5l4 4-4 4"/></svg>
+      Open Maps
+    </span>
+  </a>
+
+  <nav class="apps" aria-label="Apps">
+    <a class="card app" href="spotify:" target="_top">
+      <span class="tile music"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-linecap="round"><path d="M12 18c8.5-3 17.5-2.4 25 1.6" stroke-width="4"/><path d="M14 25.5c7-2.2 14.2-1.6 20.5 1.6" stroke-width="3.4"/><path d="M15.5 32.5c5.4-1.6 11-1.2 15.8 1.2" stroke-width="2.8"/></svg></span>
+      Spotify
+    </a>
+    <a class="card app" href="sms:" target="_top">
+      <span class="tile msgs"><svg viewBox="0 0 48 48"><path d="M24 9C14 9 7 15.3 7 23c0 4.4 2.3 8.3 5.9 10.8L11 40l7.4-3.6c1.8.4 3.7.6 5.6.6 10 0 17-6.3 17-14S34 9 24 9z" fill="#fff"/></svg></span>
+      Messages
+    </a>
+  </nav>
+</div>
+
+<div class="hint" id="hint"></div>
+
+<script>
+const THEME = {"key": "fawn", "gauge": "arc", "fx": "snow", "dayColor": "#DCE8F3", "nightColor": "#172A45", "wx": {"sun": "#E5B24A", "moon": "#F2D27A", "cloud": "#FFFFFF", "cloudEdge": "#9DB4CC", "rain": "#4F7FB8", "snow": "#7FA6D0"}};
+(() => {
+  const params = new URLSearchParams(location.search);
+  const $ = id => document.getElementById(id);
+  const NS = "http://www.w3.org/2000/svg";
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(THEME.key + "-" + k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(THEME.key + "-" + k, JSON.stringify(v)); } catch {} }
+  };
+  const css = name => getComputedStyle(document.body).getPropertyValue(name).trim();
+  const celsius = params.get("units") === "c";
+  if (params.get("maps") === "google") $("mapsLink").href = "comgooglemaps://";
+  if (params.get("maps") === "waze") $("mapsLink").href = "waze://";
+
+  function hint(text, ms = 5000) {
+    $("hint").textContent = text; $("hint").classList.add("show");
+    clearTimeout(hint.t); hint.t = setTimeout(() => $("hint").classList.remove("show"), ms);
+  }
+
+  /* ---------- optional custom picture: put art.png next to index.html ---------- */
+  const img = $("artImg");
+  img.onload = () => { img.hidden = false; const s = document.querySelector(".art > svg"); if (s) s.style.display = "none"; };
+  img.src = "art.png";
+
+  /* ---------- day / night ---------- */
+  function applyTheme() {
+    const forced = params.get("theme");
+    const h = new Date().getHours();
+    const night = forced ? forced === "night" : (h >= 17 || h < 7);
+    document.body.classList.toggle("night", night);
+    document.querySelector('meta[name="theme-color"]').content = night ? THEME.nightColor : THEME.dayColor;
+  }
+
+  /* ---------- clock ---------- */
+  let lastDay = "";
+  function tick() {
+    const now = new Date();
+    let h = now.getHours(); const m = now.getMinutes();
+    const ampm = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
+    $("time").innerHTML = `${h}:${String(m).padStart(2, "0")}<small>${ampm}</small>`;
+    $("date").textContent = now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let xmas = new Date(now.getFullYear(), 11, 25);
+    if (today > xmas) xmas = new Date(now.getFullYear() + 1, 11, 25);
+    const days = Math.round((xmas - today) / 86400000);
+    $("xmas").textContent = days === 0 ? "Merry Christmas!" : days === 1 ? "Christmas is tomorrow" : `${days} days until Christmas`;
+    applyTheme();
+    const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    if (key !== lastDay) { lastDay = key; buildDaily(now); }
+  }
+
+  /* ---------- daily ribbon: affirmation, verse, horoscope ---------- */
+  const AFFIRMATIONS = [
+    "I am calm, focused and fully present on the road ahead.", "Joy finds me easily, and I share it freely.",
+    "I have everything I need for today.", "My heart is light and my mind is clear.",
+    "I give myself the same grace I give others.", "Good things are on their way to me.",
+    "I am exactly where I need to be.", "I choose peace over hurry.",
+    "My kindness makes someone's day brighter.", "I am proud of how far I have come.",
+    "I trust the timing of my life.", "I am loved, and I am enough.",
+    "Today I notice the small, beautiful things.", "I let go of what I can't control and enjoy the ride.",
+    "My creativity is a gift, and I use it boldly.", "I make room for rest and wonder this season.",
+    "I am a light to the people around me.", "Every mile brings me closer to the people I love.",
+    "I welcome this day with an open, grateful heart.", "I am strong, steady and capable.",
+    "There is magic in ordinary moments, and I see it.", "I release stress and breathe in peace.",
+    "My presence is the best gift I can give.", "I deserve the good things coming my way.",
+    "I am grateful for this home, this road and this life.", "I spread warmth wherever I go.",
+    "I can handle whatever today brings.", "My dreams are worth the work.",
+    "Hope lives in me, bright as a Christmas star.", "I end this year with gratitude and begin the next with courage.",
+    "I am thankful for every blessing, big and small."
+  ];
+  const VERSES = [
+    ["The LORD shall preserve thy going out and thy coming in from this time forth, and even for evermore.", "Psalm 121:8"],
+    ["For he shall give his angels charge over thee, to keep thee in all thy ways.", "Psalm 91:11"],
+    ["This is the day which the LORD hath made; we will rejoice and be glad in it.", "Psalm 118:24"],
+    ["And the light shineth in darkness; and the darkness comprehended it not.", "John 1:5"],
+    ["For with God nothing shall be impossible.", "Luke 1:37"],
+    ["Trust in the LORD with all thine heart; and lean not unto thine own understanding.", "Proverbs 3:5"],
+    ["In all thy ways acknowledge him, and he shall direct thy paths.", "Proverbs 3:6"],
+    ["I can do all things through Christ which strengtheneth me.", "Philippians 4:13"],
+    ["God is our refuge and strength, a very present help in trouble.", "Psalm 46:1"],
+    ["The LORD is my shepherd; I shall not want.", "Psalm 23:1"],
+    ["Be strong and of a good courage; be not afraid: for the LORD thy God is with thee whithersoever thou goest.", "Joshua 1:9"],
+    ["I will instruct thee and teach thee in the way which thou shalt go: I will guide thee with mine eye.", "Psalm 32:8"],
+    ["Delight thyself also in the LORD; and he shall give thee the desires of thine heart.", "Psalm 37:4"],
+    ["And let us not be weary in well doing: for in due season we shall reap, if we faint not.", "Galatians 6:9"],
+    ["We love him, because he first loved us.", "1 John 4:19"],
+    ["Now the God of hope fill you with all joy and peace in believing.", "Romans 15:13"],
+    ["They that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles.", "Isaiah 40:31"],
+    ["Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee.", "Isaiah 41:10"],
+    ["The LORD bless thee, and keep thee: The LORD make his face shine upon thee.", "Numbers 6:24–25"],
+    ["Peace I leave with you, my peace I give unto you. Let not your heart be troubled.", "John 14:27"],
+    ["They shall call his name Emmanuel, which being interpreted is, God with us.", "Matthew 1:23"],
+    ["For unto us a child is born, unto us a son is given: and his name shall be called Wonderful.", "Isaiah 9:6"],
+    ["When they saw the star, they rejoiced with exceeding great joy.", "Matthew 2:10"],
+    ["Glory to God in the highest, and on earth peace, good will toward men.", "Luke 2:14"],
+    ["For unto you is born this day in the city of David a Saviour, which is Christ the Lord.", "Luke 2:11"],
+    ["But Mary kept all these things, and pondered them in her heart.", "Luke 2:19"],
+    ["Thanks be unto God for his unspeakable gift.", "2 Corinthians 9:15"],
+    ["For God so loved the world, that he gave his only begotten Son.", "John 3:16"],
+    ["His compassions fail not. They are new every morning: great is thy faithfulness.", "Lamentations 3:22–23"],
+    ["For I know the thoughts that I think toward you, saith the LORD, thoughts of peace.", "Jeremiah 29:11"],
+    ["The LORD thy God in the midst of thee is mighty; he will rejoice over thee with joy.", "Zephaniah 3:17"]
+  ];
+  const SIGNS = { aries: ["Aries", "♈"], taurus: ["Taurus", "♉"], gemini: ["Gemini", "♊"], cancer: ["Cancer", "♋"],
+    leo: ["Leo", "♌"], virgo: ["Virgo", "♍"], libra: ["Libra", "♎"], scorpio: ["Scorpio", "♏"],
+    sagittarius: ["Sagittarius", "♐"], capricorn: ["Capricorn", "♑"], aquarius: ["Aquarius", "♒"], pisces: ["Pisces", "♓"] };
+  const SKY = [
+    "The Moon brightens your sense of connection today", "Venus adds a soft glow to your relationships",
+    "Mercury sharpens your words and your timing", "A friendly Jupiter angle opens a lucky door",
+    "The Sun warms the part of your chart tied to home", "Mars hands you a burst of get-it-done energy",
+    "A gentle Neptune influence makes your intuition loud and clear", "Saturn rewards the steady effort you've been putting in",
+    "The stars line up in favor of fresh starts", "A sweet lunar trine draws people closer to you",
+    "Today's sky favors generosity and big-hearted gestures", "The planets nudge you toward a well-earned break"
+  ];
+  const ACTIONS = [
+    "say yes to the invitation that makes you smile.", "reach out to someone you've been thinking about.",
+    "trust your first instinct on a decision.", "finally tackle the task you've been putting off.",
+    "slow down and savor the little moments.", "let someone else spoil you for a change.",
+    "share the idea you've been keeping to yourself.", "make a plan for something you're excited about.",
+    "give a compliment freely; it will come back to you.", "put your own peace first today.",
+    "watch for a pleasant surprise before the day is done.", "follow whatever feels light and joyful."
+  ];
+  const COLORS = ["Cranberry", "Evergreen", "Gold", "Snow White", "Silver", "Cocoa", "Candy-Cane Red", "Pine", "Ivory", "Plum", "Frost Blue", "Cinnamon"];
+
+  function seeded(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  }
+  const sign = (params.get("sign") || "cancer").toLowerCase();
+  let daily = [], dIdx = 0;
+  function buildDaily(now) {
+    const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    const idx = now.getMonth() === 11 ? now.getDate() - 1 : doy;
+    const [v, ref] = VERSES[idx % VERSES.length];
+    const s = SIGNS[sign] || SIGNS.cancer;
+    const r = seeded(`${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}${sign}`);
+    const pick = a => a[Math.floor(r() * a.length)];
+    daily = [
+      { label: "Today's Affirmation", text: AFFIRMATIONS[idx % AFFIRMATIONS.length], foot: "" },
+      { label: "Verse of the Day", text: v, foot: ref + " · KJV" },
+      { label: `${s[1]}︎ ${s[0]} · Today`, text: `${pick(SKY)}, so ${pick(ACTIONS)}`, foot: `Lucky color: ${pick(COLORS)} · Lucky number: ${1 + Math.floor(r() * 25)}` }
+    ];
+    showDaily(dIdx, true);
+  }
+  function showDaily(i, instant) {
+    const d = daily[i]; if (!d) return;
+    const inner = $("ribbonInner");
+    const swap = () => {
+      $("rLabel").textContent = d.label; $("rText").textContent = d.text; $("rFoot").textContent = d.foot;
+      $("rFoot").style.display = d.foot ? "" : "none";
+      [...$("rDots").children].forEach((dot, k) => dot.classList.toggle("on", k === i));
+      fitRibbon(); inner.style.opacity = 1;
+    };
+    if (instant) return swap();
+    inner.style.opacity = 0; setTimeout(swap, 450);
+  }
+  function fitRibbon() {
+    const t = $("rText"), box = t.parentElement;
+    t.style.fontSize = ""; let size = parseFloat(getComputedStyle(t).fontSize);
+    while (t.scrollHeight > box.clientHeight + 1 && size > 10) { size -= .5; t.style.fontSize = size + "px"; }
+  }
+  let lastTap = 0;
+  $("ribbon").onclick = () => { lastTap = Date.now(); dIdx = (dIdx + 1) % 3; showDaily(dIdx); };
+  setInterval(() => { if (Date.now() - lastTap > 20000) { dIdx = (dIdx + 1) % 3; showDaily(dIdx); } }, 12000);
+
+  /* ---------- speed gauge (from the phone's GPS) ---------- */
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) {
+      const v = String(attrs[k]);
+      if (v.includes("var(")) n.style.setProperty(k, v); else n.setAttribute(k, v);
+    }
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const pol = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)];
+  const arcPath = (cx, cy, r, a0, a1) => {
+    const [x0, y0] = pol(cx, cy, r, a0), [x1, y1] = pol(cx, cy, r, a1);
+    return `M${x0},${y0} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1},${y1}`;
+  };
+  const A0 = 135, A1 = 405, MAXMPH = THEME.gauge === "dial" ? 120 : 100;
+  let mph = null;
+  function drawGauge() {
+    const g = $("gauge"); g.innerHTML = "";
+    const v = mph == null ? 0 : Math.min(MAXMPH, mph);
+    const ang = A0 + (A1 - A0) * (v / MAXMPH);
+    if (THEME.gauge === "dial") {
+      el("circle", { cx: 100, cy: 100, r: 92, fill: "var(--gauge-face)", stroke: "var(--ink)", "stroke-width": 3 }, g);
+      for (let s = 0; s <= MAXMPH; s += 5) {
+        const a = A0 + (A1 - A0) * (s / MAXMPH), major = s % 20 === 0;
+        const [x0, y0] = pol(100, 100, 84, a), [x1, y1] = pol(100, 100, major ? 72 : 78, a);
+        el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: "var(--ink)", "stroke-width": major ? 2.6 : 1.2, "stroke-linecap": "round" }, g);
+        if (major) {
+          const [tx, ty] = pol(100, 100, 60, a);
+          const t = el("text", { x: tx, y: ty + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "var(--ink)", "font-family": "var(--text-font)" }, g);
+          t.textContent = s;
+        }
+      }
+      const [nx, ny] = pol(100, 100, 66, ang);
+      el("line", { x1: 100, y1: 100, x2: nx, y2: ny, stroke: "var(--ink)", "stroke-width": 3.5, "stroke-linecap": "round", opacity: .85 }, g);
+      el("circle", { cx: 100, cy: 100, r: 5, fill: "var(--ink)" }, g);
+    } else {
+      el("path", { d: arcPath(100, 100, 82, A0, A1), fill: "none", stroke: "var(--gauge-track)", "stroke-width": 14, "stroke-linecap": "round" }, g);
+      if (v > 0.5) el("path", { d: arcPath(100, 100, 82, A0, ang), fill: "none", stroke: "var(--gauge-fill)", "stroke-width": 14, "stroke-linecap": "round" }, g);
+      el("circle", { cx: 100, cy: 100, r: 66, fill: "var(--gauge-face)" }, g);
+      const car = el("g", { transform: "translate(86 140) scale(1.15)", fill: "var(--ink)" }, g);
+      el("path", { d: "M3 9l2.2-5.2A2 2 0 0 1 7 2.6h10a2 2 0 0 1 1.8 1.2L21 9h1a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1v1.5a1.5 1.5 0 0 1-3 0V16H6v1.5a1.5 1.5 0 0 1-3 0V16H2a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zm3-.5h12l-1.6-3.6H7.6zM5.5 13.2a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8zm13 0a1.4 1.4 0 1 0 0-2.8 1.4 1.4 0 0 0 0 2.8z", transform: "scale(.95)" }, car);
+    }
+    const num = el("text", { x: 100, y: THEME.gauge === "dial" ? 118 : 110, "text-anchor": "middle", "font-size": THEME.gauge === "dial" ? 50 : 58,
+      "font-weight": "var(--num-weight)", fill: "var(--ink)", "font-family": "var(--num-font)" }, g);
+    num.textContent = mph == null ? "–" : Math.round(v);
+    const unit = el("text", { x: 100, y: THEME.gauge === "dial" ? 138 : 130, "text-anchor": "middle", "font-size": 15, "font-weight": 800, fill: "var(--ink)", "font-family": "var(--text-font)" }, g);
+    unit.textContent = "mph";
+    if (mph == null) {
+      const n = el("text", { x: 100, y: THEME.gauge === "dial" ? 178 : 196, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "var(--muted)", "font-family": "var(--text-font)" }, g);
+      n.textContent = "Tap to show speed";
+    }
+  }
+  let watchId = null;
+  function startSpeed() {
+    if (!navigator.geolocation) return;
+    if (watchId != null) navigator.geolocation.clearWatch(watchId);
+    watchId = navigator.geolocation.watchPosition(p => {
+      const s = p.coords.speed;
+      mph = s == null || s < 0 ? 0 : s * 2.23694;
+      drawGauge();
+    }, err => {
+      mph = null; drawGauge();
+      if (err.code === 1) hint("Allow location in Settings to show your speed");
+    }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+  }
+  $("speedCard").onclick = startSpeed;
+
+  /* ---------- weather for Scottsville, KY (National Weather Service, Open-Meteo backup) ---------- */
+  const W = {
+    clear: ["Clear", "sun"], partly: ["Partly cloudy", "partly"], cloudy: ["Cloudy", "cloud"], fog: ["Foggy", "fog"],
+    drizzle: ["Drizzle", "rain"], rain: ["Rain", "rain"], snow: ["Snow", "snow"], storm: ["Storms", "storm"]
+  };
+  function wmo(c) {
+    if (c === 0) return W.clear; if (c <= 2) return W.partly; if (c === 3) return W.cloudy;
+    if (c === 45 || c === 48) return W.fog; if (c >= 51 && c <= 57) return W.drizzle;
+    if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return W.rain;
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return W.snow;
+    if (c >= 95) return W.storm; return W.cloudy;
+  }
+  function kindFromText(t) {
+    t = t.toLowerCase();
+    if (/thunder|storm/.test(t)) return "storm"; if (/snow|sleet|flurr|ice|wintry/.test(t)) return "snow";
+    if (/rain|shower|drizzle/.test(t)) return "rain"; if (/fog|haze|mist|smoke/.test(t)) return "fog";
+    if (/partly|mostly sunny|mostly clear|few clouds/.test(t)) return "partly"; if (/cloud|overcast/.test(t)) return "cloud";
+    return "sun";
+  }
+  function weatherIcon(kind, day) {
+    const P = THEME.wx;
+    const sun = `<circle cx="24" cy="24" r="8" fill="${P.sun}"/><g stroke="${P.sun}" stroke-width="2.6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a => `<line x1="24" y1="9" x2="24" y2="5" transform="rotate(${a} 24 24)"/>`).join("")}</g>`;
+    const moon = `<path d="M30 8a14 14 0 1 0 10 22A12 12 0 0 1 30 8z" fill="${P.moon}"/>`;
+    const cloud = (dy = 0) => `<path transform="translate(0 ${dy})" d="M15 36h20a8 8 0 0 0 .6-16A11 11 0 0 0 14.4 23 6.6 6.6 0 0 0 15 36z" fill="${P.cloud}" stroke="${P.cloudEdge}" stroke-width="1.5"/>`;
+    const flake = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" stroke="${P.snow}" stroke-width="2" stroke-linecap="round">${[0,60,120].map(a => `<line x1="0" y1="-5" x2="0" y2="5" transform="rotate(${a})"/>`).join("")}</g>`;
+    const svg = inner => `<svg viewBox="0 0 48 48" width="100%" height="100%">${inner}</svg>`;
+    switch (kind) {
+      case "sun": return svg(day ? sun : moon);
+      case "partly": return svg(`<g transform="translate(-6 -6) scale(.85)">${day ? sun : moon}</g>` + cloud(4));
+      case "fog": return svg(cloud(-6) + `<g stroke="${P.cloudEdge}" stroke-width="2.4" stroke-linecap="round"><line x1="10" y1="38" x2="38" y2="38"/><line x1="14" y1="43" x2="34" y2="43"/></g>`);
+      case "rain": return svg(cloud(-6) + `<g stroke="${P.rain}" stroke-width="2.6" stroke-linecap="round"><line x1="17" y1="36" x2="15" y2="42"/><line x1="25" y1="36" x2="23" y2="42"/><line x1="33" y1="36" x2="31" y2="42"/></g>`);
+      case "snow": return svg(cloud(-6) + flake(15, 40, .8) + flake(25, 43, .8) + flake(35, 40, .8));
+      case "storm": return svg(cloud(-6) + `<path d="M25 33l-6 9h5l-2 6 8-10h-5l3-5z" fill="${P.sun}"/>`);
+    }
+    return svg(cloud());
+  }
+  function renderWeather(w) {
+    if (!w) return;
+    $("wIcon").innerHTML = weatherIcon(w.kind, w.isDay);
+    $("wTemp").textContent = Math.round(w.temp) + "°";
+    $("wLabel").textContent = w.label;
+    $("wSub").textContent = `H ${Math.round(w.hi)}°  L ${Math.round(w.lo)}°`;
+  }
+  async function getJSON(url, ms = 12000) {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), ms);
+    try { const r = await fetch(url, { signal: ctl.signal, cache: "no-store" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    finally { clearTimeout(timer); }
+  }
+  const LAT = 36.7531, LON = -86.1905, toC = f => (f - 32) * 5 / 9;
+  async function nws() {
+    let pts = store.get("nws");
+    if (!pts) {
+      const p = await getJSON(`https://api.weather.gov/points/${LAT},${LON}`);
+      pts = { hourly: p.properties.forecastHourly, daily: p.properties.forecast }; store.set("nws", pts);
+    }
+    const [h, d] = await Promise.all([getJSON(pts.hourly), getJSON(pts.daily)]);
+    const now = h.properties.periods[0], days = d.properties.periods;
+    const hiP = days.find(p => p.isDaytime) || days[0], loP = days.find(p => !p.isDaytime) || days[0];
+    const f = v => celsius ? toC(v) : v;
+    const label = now.shortForecast.split(" then ")[0];
+    return { temp: f(now.temperature), label, kind: kindFromText(label), isDay: now.isDaytime, hi: f(hiP.temperature), lo: f(loP.temperature) };
+  }
+  async function meteo() {
+    const d = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&temperature_unit=${celsius ? "celsius" : "fahrenheit"}&timezone=auto&forecast_days=1`);
+    const [label, kind] = wmo(d.current.weather_code);
+    return { temp: d.current.temperature_2m, label, kind, isDay: !!d.current.is_day, hi: d.daily.temperature_2m_max[0], lo: d.daily.temperature_2m_min[0] };
+  }
+  async function updateWeather() {
+    try {
+      let w; try { w = await nws(); } catch { w = await meteo(); }
+      w.at = Date.now(); store.set("weather", w); renderWeather(w);
+    } catch {
+      if (!store.get("weather")) { $("wLabel").textContent = "Unavailable"; $("wSub").textContent = "Tap to retry"; }
+    }
+  }
+  $("weather").onclick = updateWeather;
+
+  /* ---------- falling snow / sparkles ---------- */
+  const canvas = $("fx"), ctx = canvas.getContext("2d");
+  let parts = [], dpr = 1;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeFx() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+    const n = Math.round((innerWidth * innerHeight) / (THEME.fx === "sparkle" ? 14000 : 8000));
+    parts = Array.from({ length: n }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: THEME.fx === "sparkle" ? 3 + Math.random() * 7 : .8 + Math.random() * 2.6,
+      v: THEME.fx === "sparkle" ? .08 + Math.random() * .15 : .3 + Math.random() * .6,
+      p: Math.random() * 6.28, tw: .01 + Math.random() * .03, flake: Math.random() < .25
+    }));
+  }
+  function drawFlake(x, y, r) {
+    ctx.save(); ctx.translate(x, y); ctx.lineWidth = Math.max(1, r * .35); ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(-r * 2.2, 0); ctx.lineTo(r * 2.2, 0); ctx.stroke(); }
+    ctx.restore();
+  }
+  function drawSparkle(x, y, r) {
+    ctx.beginPath(); ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r * .9, y); ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r * .9, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+  }
+  function fx() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+    const color = css("--fx");
+    ctx.fillStyle = color; ctx.strokeStyle = color;
+    for (const f of parts) {
+      f.p += f.tw;
+      if (THEME.fx === "sparkle") {
+        f.y += f.v; if (f.y > innerHeight + 10) { f.y = -10; f.x = Math.random() * innerWidth; }
+        ctx.globalAlpha = .25 + .55 * (0.5 + 0.5 * Math.sin(f.p * 2));
+        drawSparkle(f.x, f.y, f.r);
+      } else {
+        f.y += f.v; f.x += Math.sin(f.p) * .3;
+        if (f.y > innerHeight + 8) { f.y = -8; f.x = Math.random() * innerWidth; }
+        ctx.globalAlpha = .9;
+        if (f.flake && f.r > 1.6) drawFlake(f.x, f.y, f.r); else { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (!reduceMotion) requestAnimationFrame(fx);
+  }
+
+  /* ---------- keep the screen awake ---------- */
+  let lock = null;
+  async function stayAwake() {
+    try {
+      if ("wakeLock" in navigator && document.visibilityState === "visible" && !lock) {
+        lock = await navigator.wakeLock.request("screen");
+        lock.addEventListener("release", () => { lock = null; });
+      }
+    } catch {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    stayAwake();
+    if (document.visibilityState === "visible") {
+      const w = store.get("weather"); if (!w || Date.now() - w.at > 15 * 60 * 1000) updateWeather();
+    }
+  });
+  document.addEventListener("pointerdown", stayAwake);
+
+  /* ---------- start ---------- */
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { sizeFx(); fitRibbon(); }, 120); });
+  tick(); setInterval(tick, 1000);
+  drawGauge(); startSpeed();
+  renderWeather(store.get("weather")); updateWeather(); setInterval(updateWeather, 15 * 60 * 1000);
+  sizeFx(); fx(); stayAwake();
+  if (document.fonts) document.fonts.ready.then(() => { fitRibbon(); drawGauge(); });
+  window.__preview = { renderWeather, setSpeed: v => { mph = v; drawGauge(); } };
+})();
+</script>
+</body>
+</html>
